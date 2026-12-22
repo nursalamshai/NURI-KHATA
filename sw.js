@@ -1,5 +1,5 @@
-const CACHE = 'nuri-khata-v6-1-pro';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.png', './nuri-idle.png', './nuri-talk.png', './nuri-listen.png'];
+const CACHE = 'nuri-khata-v7-pro';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.png', './nuri-portrait.jpg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
