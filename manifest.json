@@ -1,0 +1,12 @@
+{
+  "name": "Nuri Khata — নুরি খাতা",
+  "short_name": "Nuri Khata",
+  "description": "100% Offline Village Shop Digital Khata & Piku AI Voice Ledger",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f766e",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
