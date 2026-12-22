@@ -1,11 +1,11 @@
 {
   "name": "Nuri Khata — নুরি খাতা",
   "short_name": "Nuri Khata",
-  "description": "100% Offline Secure Village Shop Digital Khata & Nuri Bondhu Voice Assistant",
+  "description": "Pro Offline Village Shop Digital Khata & Nuri Bondhu Voice Assistant",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0f766e",
-  "theme_color": "#0f766e",
+  "background_color": "#073b3a",
+  "theme_color": "#073b3a",
   "icons": [
     { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
