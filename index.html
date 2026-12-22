@@ -117,6 +117,16 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
 }
 .expiry-banner.expired button{background:#dc2626;}
 
+.night-banner{
+  background:linear-gradient(90deg,#1e1b4b,#312e81);color:#e0e7ff;
+  border-radius:13px;padding:10px 12px;margin-bottom:10px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;
+}
+.night-banner button{
+  background:#22c55e;color:#fff;border:none;border-radius:8px;padding:6px 10px;
+  font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;
+}
+
 .demo-banner{
   background:linear-gradient(90deg,#fffbeb,#fef3c7);border:1.5px dashed #f59e0b;
   color:#92400e;border-radius:13px;padding:10px 12px;margin-bottom:10px;
@@ -198,19 +208,28 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
   background:var(--surface);border:1px solid var(--border);border-radius:14px;
   padding:12px;margin-bottom:10px;box-shadow:0 3px 10px rgba(15,23,42,0.05);
 }
+.cust-item.over-limit{border-color:#ef4444;background:rgba(239,68,68,0.04);}
 .cust-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
-.cust-name{font-size:15.5px;font-weight:800;}
+.cust-name{font-size:15.5px;font-weight:800;display:flex;align-items:center;flex-wrap:wrap;gap:4px;}
+.call-pill{
+  display:inline-flex;align-items:center;background:rgba(22,163,74,0.12);color:#15803d;
+  text-decoration:none;padding:2px 7px;border-radius:999px;font-size:11.5px;font-weight:800;
+}
 .cust-meta{font-size:12px;color:var(--muted);margin-top:2px;}
 .cust-due{font-size:17.5px;font-weight:900;text-align:right;white-space:nowrap;}
 .cust-due.red{color:var(--danger);}
 .cust-due.green{color:var(--success);}
 .red-badge{
   display:inline-block;background:#fee2e2;color:#b91c1c;font-size:10.5px;font-weight:800;
-  padding:2px 7px;border-radius:999px;margin-left:5px;
+  padding:2px 7px;border-radius:999px;
+}
+.limit-badge{
+  display:inline-block;background:#dc2626;color:#fff;font-size:10.5px;font-weight:800;
+  padding:2px 7px;border-radius:999px;
 }
 .demo-tag{
   display:inline-block;background:#fef3c7;color:#92400e;font-size:10px;font-weight:800;
-  padding:2px 6px;border-radius:999px;margin-left:5px;
+  padding:2px 6px;border-radius:999px;
 }
 .cust-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
 .cust-actions .btn{flex:1;min-width:74px;padding:8px 6px;font-size:12.5px;}
@@ -318,31 +337,38 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
 }
 .powered-foot{text-align:center;font-size:11.5px;color:var(--muted);margin:14px 0 6px;font-weight:600;}
 
-/* PIN Screen */
+/* Mobile + PIN Secure Login Screen */
 .pin-screen{
   position:fixed;inset:0;z-index:250;background:var(--header-grad);color:#fff;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;
 }
-.pin-dots{display:flex;gap:12px;margin:18px 0;}
+.login-phone-badge{
+  background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.35);
+  border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;margin:6px 0 4px;
+}
+.pin-dots{display:flex;gap:12px;margin:14px 0;}
 .pin-dot{width:16px;height:16px;border-radius:50%;border:2px solid #fff;}
 .pin-dot.filled{background:#fff;}
-.pin-pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px;margin-top:10px;}
+.pin-pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px;margin-top:8px;}
 .pin-key{
   height:56px;border-radius:14px;border:none;background:rgba(255,255,255,0.2);
   color:#fff;font-size:22px;font-weight:800;cursor:pointer;
 }
 .pin-key:active{background:rgba(255,255,255,0.4);}
+.lockout-msg{background:rgba(220,38,38,0.85);padding:8px 14px;border-radius:10px;font-size:13px;font-weight:800;margin-top:10px;}
 </style>
 </head>
 <body>
 
 <div id="toast" class="toast hidden"></div>
 
-<!-- PIN Lock Screen -->
+<!-- Secure Mobile + PIN Login Screen (5-Try Lockout + Auto-Lock) -->
 <div id="pinScreen" class="pin-screen hidden">
   <img id="pinLogo" class="onboard-logo" alt="Logo">
-  <h2 id="pinTitle" style="font-size:20px;margin-bottom:4px;">Nuri Khata</h2>
-  <p style="font-size:13px;opacity:.9;" data-i18n="enterPin">৪-সংখ্যার PIN দিন</p>
+  <h2 id="pinTitle" style="font-size:20px;margin-bottom:2px;">Nuri Khata</h2>
+  <div class="login-phone-badge" id="pinPhoneBadge">📱 98XXXXXXXX</div>
+  <p style="font-size:13px;opacity:.92;" data-i18n="enterPin">সুরক্ষিত লগইন — ৪-সংখ্যার PIN দিন</p>
+  <div id="lockoutBox" class="lockout-msg hidden"></div>
   <div class="pin-dots" id="pinDots">
     <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
   </div>
@@ -362,7 +388,7 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
   </div>
 </div>
 
-<!-- Onboarding Screen (1st Jan 2027 Launch Gift — 90 Days Free) -->
+<!-- Onboarding Screen (1st Jan 2027 Launch Gift — 90 Days Free + Mobile & PIN Setup) -->
 <div id="onboardScreen" class="onboard-screen hidden">
   <div class="onboard-card">
     <div style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:6px;">
@@ -389,6 +415,10 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
     </div>
     <div class="row2">
       <div class="field">
+        <label>🔐 লগইন PIN (৪ সংখ্যা) *</label>
+        <input id="obPin" type="tel" maxlength="4" placeholder="যেমন: 1234">
+      </div>
+      <div class="field">
         <label data-i18n="shopTypeLbl">দোকানের ধরন</label>
         <select id="obShopType">
           <option value="মুদিখানা">মুদিখানা (Kirana)</option>
@@ -400,14 +430,16 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
           <option value="অন্যান্য">অন্যান্য দোকান</option>
         </select>
       </div>
+    </div>
+    <div class="row2">
       <div class="field">
         <label data-i18n="addressLbl">গ্রাম / ঠিকানা</label>
         <input id="obAddress" type="text" placeholder="গ্রাম / বাজার">
       </div>
-    </div>
-    <div class="field">
-      <label data-i18n="upiLbl">দোকানের UPI ID (ঐচ্ছিক — বিলের জন্য)</label>
-      <input id="obUpi" type="text" placeholder="example@ybl">
+      <div class="field">
+        <label data-i18n="upiLbl">UPI ID (ঐচ্ছিক)</label>
+        <input id="obUpi" type="text" placeholder="example@ybl">
+      </div>
     </div>
     <button class="btn btn-primary btn-block" style="padding:13px;font-size:16px;margin-top:4px;" onclick="completeOnboarding()" data-i18n="startShopBtn">দোকান চালু করুন (৯০ দিন ফ্রি)</button>
   </div>
@@ -428,14 +460,14 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
         </div>
       </div>
       <div class="header-actions">
-        <button class="icon-btn" id="voiceConfirmBtn" onclick="toggleVoiceConfirm()" title="আওয়াজ চালু/বন্ধ">🔊</button>
+        <button class="icon-btn" id="voiceConfirmBtn" onclick="toggleVoiceConfirm()" title="আওয়াজ">🔊</button>
         <button class="icon-btn" id="bigTextBtn" onclick="toggleBigText()" title="বড় অক্ষর">অ+</button>
+        <button class="icon-btn" id="lockNowBtn" onclick="lockAppNow()" title="এখনই লক করুন">🔐</button>
         <button class="icon-btn" id="langToggleBtn" onclick="cycleLang()">বাংলা</button>
       </div>
     </div>
   </header>
 
-  <!-- Only appears in the last 7 days of trial/plan or after expiry -->
   <div id="expiryBanner" class="expiry-banner hidden">
     <span id="expiryBannerText"></span>
     <button onclick="openRechargeModal()" data-i18n="rechargeNow">চালু রাখুন</button>
@@ -443,6 +475,11 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
 
   <!-- TAB 1: KHATA -->
   <main id="tabKhata" class="container">
+    <div id="nightBackupBanner" class="night-banner hidden">
+      <span>🌙 দোকান বন্ধের আগে আজকের হিসাব ব্যাকআপ করে নিন!</span>
+      <button onclick="sendDailyBackupWA()">WA ব্যাকআপ</button>
+    </div>
+
     <div class="stats-grid">
       <div class="stat-card">
         <div class="stat-label" data-i18n="totalDue">মোট বাকি</div>
@@ -475,13 +512,14 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
       <button class="chip active" id="fltAll" onclick="setCustFilter('all')" data-i18n="fltAll">সব খদ্দের</button>
       <button class="chip" id="fltDue" onclick="setCustFilter('due')" data-i18n="fltDue">বাকি আছে</button>
       <button class="chip" id="fltRed" onclick="setCustFilter('red')" data-i18n="fltRed">🔴 লাল তালিকা (১৫+ দিন)</button>
+      <button class="chip" id="fltLimit" onclick="setCustFilter('limit')">⚠️ লিমিট পার</button>
     </div>
 
     <div id="customerList"></div>
-    <div class="powered-foot">Powered by <strong>Nuri Khata • নুরি খাতা</strong> (১০০% অফলাইন)</div>
+    <div class="powered-foot">Powered by <strong>Nuri Khata • নুরি খাতা</strong> (১০০% অফলাইন ও সুরক্ষিত)</div>
   </main>
 
-  <!-- TAB 2: CASH, MAHAJAN & RATE LIST -->
+  <!-- TAB 2: CASH, RATE LIST & MAHAJAN -->
   <main id="tabCash" class="container hidden">
     <div class="stats-grid">
       <div class="stat-card">
@@ -517,20 +555,16 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
       <div id="cashList" style="margin-top:12px;"></div>
     </div>
 
-    <!-- Rate List -->
     <div class="card">
-      <div class="section-title">
-        <span data-i18n="rateListTitle">🏷️ মালের দামের তালিকা (Rate List)</span>
-      </div>
+      <div class="section-title"><span data-i18n="rateListTitle">🏷️ মালের দামের তালিকা (Rate List)</span></div>
       <div style="display:grid;grid-template-columns:1.5fr 1fr auto;gap:6px;margin-bottom:10px;">
-        <input id="rateItemName" type="text" style="padding:10px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text);" placeholder="মালের নাম (যেমন: মিনিকেট চাল)">
+        <input id="rateItemName" type="text" style="padding:10px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text);" placeholder="মালের নাম (মিনিকেট চাল)">
         <input id="rateItemPrice" type="text" style="padding:10px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text);" placeholder="₹৫৬/কেজি">
         <button class="btn btn-primary btn-sm" onclick="addRateItem()">+ যোগ</button>
       </div>
       <div id="rateListBox"></div>
     </div>
 
-    <!-- Mahajan Order List -->
     <div class="card">
       <div class="section-title">
         <span data-i18n="mahajanTitle">📦 মহাজন ফর্দ (মাল অর্ডার লিস্ট)</span>
@@ -544,8 +578,16 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
     </div>
   </main>
 
-  <!-- TAB 3: TAGADA & VISITING CARD -->
+  <!-- TAB 3: TAGADA, MONTHLY PDF & VISITING CARD -->
   <main id="tabReport" class="container hidden">
+    <div class="card">
+      <div class="section-title">
+        <span>📄 মাসিক খাতা রিপোর্ট (PDF / প্রিন্ট)</span>
+        <button class="btn btn-primary btn-sm" onclick="printMonthlyReport()">PDF / প্রিন্ট</button>
+      </div>
+      <div id="monthlySummaryBox" style="font-size:13.5px;line-height:1.7;"></div>
+    </div>
+
     <div class="card">
       <div class="section-title"><span data-i18n="tagadaTitle">🔴 ১-ট্যাপ তাগাদা কিউ (বাকি আদায়)</span></div>
       <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;" data-i18n="tagadaSub">বাকি থাকা খদ্দেরদের এক ক্লিকে মিষ্টি করে WhatsApp রিমাইন্ডার পাঠান।</p>
@@ -555,34 +597,52 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
     <div class="card">
       <div class="section-title">
         <span data-i18n="vCardTitle">🪪 দোকানের ডিজিটাল ভিজিটিং কার্ড</span>
-        <button class="btn btn-primary btn-sm" onclick="downloadVisitingCard()" data-i18n="downloadPng">ছবি সেভ</button>
+        <button class="btn btn-primary btn-sm" onclick="downloadVisitingCard()" data-i18n="downloadPng">শেয়ার / সেভ</button>
       </div>
       <canvas id="vcardCanvas" width="720" height="400" style="width:100%;border-radius:14px;border:1px solid var(--border);"></canvas>
     </div>
   </main>
 
-  <!-- TAB 4: SETTINGS, BACKUP & SUPPORT -->
+  <!-- TAB 4: SETTINGS, SECURITY, BACKUP & VIRAL SHARE -->
   <main id="tabSettings" class="container hidden">
     <div class="card" style="background:linear-gradient(135deg,rgba(15,118,110,0.12),rgba(37,99,235,0.08));border-color:var(--primary);">
       <div class="section-title">
-        <span>🤝 সাহায্য ও সাপোর্ট</span>
+        <span>🤝 সাহায্য ও অ্যাপ শেয়ার</span>
         <button class="btn btn-outline btn-sm" onclick="openGuideModal()">📖 ১-মিনিট গাইড</button>
       </div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">অ্যাপ চালাতে কোনো অসুবিধা হলে বা কিছু বুঝতে না পারলে সরাসরি নুরি ভাইকে মেসেজ করুন।</p>
-      <button class="btn btn-wa btn-block" onclick="openSupportWA()">📲 সাহায্য দরকার? নুরি ভাইকে WhatsApp করুন</button>
+      <div style="display:grid;gap:8px;">
+        <button class="btn btn-wa btn-block" onclick="shareAppToFriend()">🎁 অন্য দোকানদারকে নুরি খাতা শেয়ার করুন (৯০ দিন ফ্রি)</button>
+        <button class="btn btn-outline btn-block" onclick="openSupportWA()">📞 সাহায্য দরকার? নুরি ভাইকে WhatsApp করুন</button>
+      </div>
     </div>
 
     <div class="card">
-      <div class="section-title">
-        <span data-i18n="backupTitle">💾 ১০০% অফলাইন ব্যাকআপ ও রিস্টোর</span>
-      </div>
-      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;" data-i18n="backupSub">ফোন হারালে বা বদলালে ডেটা নিরাপদ রাখতে মাঝে মাঝে ব্যাকআপ সেভ করে রাখুন।</p>
+      <div class="section-title"><span data-i18n="backupTitle">💾 লক করা অফলাইন ব্যাকআপ ও রিস্টোর</span></div>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">ব্যাকআপ ফাইল আপনার PIN দিয়ে লক থাকবে—অন্য কেউ খুলতে পারবে না।</p>
       <div style="display:grid;gap:8px;">
         <button class="btn btn-wa btn-block" onclick="sendDailyBackupWA()" data-i18n="waBackupBtn">📲 আজকের হিসাব নিজের WhatsApp-এ পাঠান</button>
         <div class="row2">
-          <button class="btn btn-primary" onclick="exportJsonBackup()" data-i18n="jsonDownloadBtn">⬇️ ব্যাকআপ ফাইল সেভ</button>
-          <button class="btn btn-outline" onclick="document.getElementById('importFileInput').click()" data-i18n="jsonRestoreBtn">⬆️ ব্যাকআপ রিস্টোর</button>
-          <input id="importFileInput" type="file" accept=".json" class="hidden" onchange="importJsonBackup(event)">
+          <button class="btn btn-primary" onclick="exportEncryptedBackup()">🔒 সুরক্ষিত ব্যাকআপ সেভ</button>
+          <button class="btn btn-outline" onclick="document.getElementById('importFileInput').click()">⬆️ ব্যাকআপ রিস্টোর</button>
+          <input id="importFileInput" type="file" accept=".nkbackup,.json" class="hidden" onchange="importBackup(event)">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span>🔐 ফুল সিকিউরিটি ও বাকি লিমিট</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:10px;">
+        <div>
+          <div style="font-size:14px;font-weight:700;">মোবাইল + ৪-সংখ্যার PIN লক</div>
+          <div style="font-size:12px;color:var(--muted);" id="pinStatusText">চালু আছে 🔐 (৫ মিনিট পর অটো-লক)</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="changePinSetup()">PIN বদলান</button>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>⚠️ খদ্দেরের বাকি লিমিট অ্যালার্ট (₹) — এর বেশি হলে লাল সতর্কবার্তা দেখাবে</label>
+        <div style="display:flex;gap:8px;">
+          <input id="setDueLimit" type="number" inputmode="decimal" placeholder="2000">
+          <button class="btn btn-primary btn-sm" onclick="saveDueLimit()">সেট</button>
         </div>
       </div>
     </div>
@@ -596,19 +656,12 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
     </div>
 
     <div class="card">
-      <div class="section-title" data-i18n="themeTitle">🎨 রঙিন থিম ও নিরাপত্তা</div>
-      <div class="chips" style="margin-bottom:12px;">
+      <div class="section-title" data-i18n="themeTitle">🎨 রঙিন থিম</div>
+      <div class="chips" style="margin-bottom:0;">
         <button class="chip" id="thAurora" onclick="setTheme('aurora')">🌈 Aurora Prism</button>
         <button class="chip" id="thEmerald" onclick="setTheme('emerald')">🌿 Emerald Gold</button>
         <button class="chip" id="thRoyal" onclick="setTheme('royal')">👑 Royal Gold</button>
         <button class="chip" id="thDark" onclick="setTheme('dark')">🌙 Dark Pro</button>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--border);">
-        <div>
-          <div style="font-size:14px;font-weight:700;" data-i18n="pinLockTitle">🔐 ৪-সংখ্যার PIN লক</div>
-          <div style="font-size:12px;color:var(--muted);" id="pinStatusText">বন্ধ আছে</div>
-        </div>
-        <button class="btn btn-outline btn-sm" onclick="togglePinSetup()" id="pinToggleBtn">চালু করুন</button>
       </div>
     </div>
 
@@ -641,7 +694,7 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
       <button class="btn btn-primary btn-block" onclick="saveShopProfile()" data-i18n="saveBtn">সেভ করুন</button>
     </div>
 
-    <div class="powered-foot">Nuri Khata v2.0 • নুরি খাতা • শুভ নববর্ষ ২০২৭</div>
+    <div class="powered-foot">Nuri Khata v3.0 • নুরি খাতা • ১লা জানুয়ারি ২০২৭ ফাইনাল</div>
   </main>
 
   <!-- Floating Nuri Bondhu Button -->
@@ -649,7 +702,6 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
     <span>🎙️</span><span data-i18n="bondhuFabText">মুখে বলুন</span>
   </button>
 
-  <!-- Bottom Nav (Clean 4 Tabs) -->
   <nav class="bottom-nav">
     <button class="nav-btn active" id="navKhata" onclick="switchTab('Khata')"><span class="ico">📒</span><span data-i18n="navKhata">খাতা</span></button>
     <button class="nav-btn" id="navCash" onclick="switchTab('Cash')"><span class="ico">💵</span><span data-i18n="navCash">নগদ ও মাল</span></button>
@@ -659,7 +711,6 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
 </div>
 
 <!-- MODALS -->
-<!-- Add Customer -->
 <div id="addCustModal" class="modal-backdrop hidden">
   <div class="modal">
     <div class="modal-head">
@@ -667,7 +718,7 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
       <button class="close-x" onclick="closeModal('addCustModal')">×</button>
     </div>
     <div class="field"><label data-i18n="custNameLbl">খদ্দেরের নাম *</label><input id="newCustName" type="text" placeholder="যেমন: রহিম শেখ"></div>
-    <div class="field"><label data-i18n="custPhoneLbl">মোবাইল নম্বর (ঐচ্ছিক)</label><input id="newCustPhone" type="tel" maxlength="10" placeholder="98XXXXXXXX"></div>
+    <div class="field"><label data-i18n="custPhoneLbl">মোবাইল নম্বর (কল ও WhatsApp-এর জন্য)</label><input id="newCustPhone" type="tel" maxlength="10" placeholder="98XXXXXXXX"></div>
     <div class="row2">
       <div class="field"><label data-i18n="openDueLbl">আগের বাকি (₹)</label><input id="newCustDue" type="number" inputmode="decimal" placeholder="0"></div>
       <div class="field"><label data-i18n="noteLbl">মালের বিবরণ</label><input id="newCustNote" type="text" placeholder="চাল, ডাল, তেল"></div>
@@ -676,7 +727,6 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
   </div>
 </div>
 
-<!-- Add Transaction (With Mini Calculator + 1-Tap Item Chips) -->
 <div id="txModal" class="modal-backdrop hidden">
   <div class="modal">
     <div class="modal-head">
@@ -702,7 +752,6 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
   </div>
 </div>
 
-<!-- Customer Ledger & Bill Modal -->
 <div id="billModal" class="modal-backdrop hidden">
   <div class="modal">
     <div class="modal-head">
@@ -712,7 +761,7 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
     <div id="billSummaryBox" class="card" style="background:var(--surface2);margin-bottom:10px;"></div>
     <div class="row2" style="margin-bottom:12px;">
       <button class="btn btn-wa" onclick="shareBillTextWA()" data-i18n="waTextBill">📲 WA টেক্সট বিল</button>
-      <button class="btn btn-primary" onclick="downloadBillPng()" data-i18n="pngBillBtn">🖼️ ছবি বিল (PNG)</button>
+      <button class="btn btn-primary" onclick="shareOrDownloadBillPng()">🖼️ ছবি বিল শেয়ার</button>
     </div>
     <canvas id="billCanvas" width="680" height="840" class="hidden"></canvas>
     <div class="section-title" style="font-size:13.5px;" data-i18n="txHistory">লেনদেনের তালিকা</div>
@@ -720,7 +769,6 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
   </div>
 </div>
 
-<!-- Nuri Bondhu Voice Assistant Modal -->
 <div id="bondhuModal" class="modal-backdrop hidden">
   <div class="modal">
     <div class="modal-head">
@@ -750,7 +798,6 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
   </div>
 </div>
 
-<!-- Recharge / Subscription Modal -->
 <div id="rechargeModal" class="modal-backdrop center hidden">
   <div class="modal">
     <div class="modal-head">
@@ -790,7 +837,6 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
   </div>
 </div>
 
-<!-- In-Page Confirm Modal -->
 <div id="confirmModal" class="modal-backdrop center hidden">
   <div class="modal" style="max-width:360px;text-align:center;">
     <h3 id="confirmTitle" style="margin-bottom:8px;">নিশ্চিত করুন</h3>
@@ -802,7 +848,6 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
   </div>
 </div>
 
-<!-- 1-Minute Village Shopkeeper Guide Modal -->
 <div id="guideModal" class="modal-backdrop center hidden">
   <div class="modal">
     <div class="modal-head">
@@ -812,8 +857,8 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
     <div style="font-size:13.5px;line-height:1.75;color:var(--text);">
       <p><b>১. বাকি-জমা ও ক্যালকুলেটর:</b> খদ্দেরের নিচে <b>+ বাকি</b> চাপুন। একাধিক মাল হলে টাকার ঘরে <b>45+30+125</b> লিখে <b>= মোট</b> চাপলেই যোগ হয়ে যাবে।</p>
       <p style="margin-top:8px;"><b>২. মুখে বলে হিসাব (নুরি বন্ধু):</b> নিচে ডানদিকের <b>🎙️ মুখে বলুন</b> চেপে বলুন—<i>"রহিম ২০০ টাকা বাকি"</i> বা <i>"রহিমের বাকি কত?"</i>।</p>
-      <p style="margin-top:8px;"><b>৩. বড় লেখা ও আওয়াজ:</b> উপরে <b>অ+</b> চাপলে অক্ষর বড় হবে, আর <b>🔊</b> চেপে হিসাব বলার আওয়াজ চালু/বন্ধ করা যাবে।</p>
-      <p style="margin-top:8px;"><b>৪. ব্যাকআপ সুরক্ষা:</b> অ্যাপটি ১০০% অফলাইন। মাঝে মাঝে <b>সেটিং → ব্যাকআপ ফাইল সেভ</b> করে রাখলে ফোন বদলালেও সব হিসাব ফিরে পাবেন।</p>
+      <p style="margin-top:8px;"><b>৩. সুরক্ষা ও অটো-লক:</b> ৫ মিনিট হাত না দিলে খাতা নিজেই লক হয়ে যাবে। উপরে <b>🔐</b> চেপেও যেকোনো সময় লক করতে পারবেন।</p>
+      <p style="margin-top:8px;"><b>৪. ছবি বিল ও মাসিক PDF:</b> <b>বিল → ছবি বিল শেয়ার</b> চেপে সরাসরি WhatsApp-এ ছবি বিল পাঠান, আর <b>তাগাদা</b> ট্যাব থেকে মাসিক PDF রিপোর্ট নিন।</p>
     </div>
     <button class="btn btn-wa btn-block" style="margin-top:12px;" onclick="openSupportWA()">📲 নুরি ভাইয়ের সাহায্য নিন</button>
     <button class="btn btn-primary btn-block" style="margin-top:8px;" onclick="closeModal('guideModal')">বুঝেছি</button>
@@ -824,8 +869,9 @@ button,input,select,textarea{font-family:inherit;font-size:15px;}
 const DEFAULT_LOGO = "data:image/png;base64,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";
 const ADMIN_WHATSAPP = "919833164225";
 const LICENSE_SECRET = "NK-PRO-2026-WB-SALT#9833";
-const STORAGE_KEY = "nuri_khata_v2_state";
+const STORAGE_KEY = "nuri_khata_v3_state";
 const TRIAL_DAYS = 90;
+const AUTO_LOCK_MS = 5 * 60 * 1000;
 
 const PLAN_META = {
   B7:   { name: "বেসিক (৭ দিন)", days: 7, ai: false, price: 5 },
@@ -848,10 +894,10 @@ const SHOP_ITEM_CHIPS = {
 
 const I18N = {
   bn: {
-    enterPin:"৪-সংখ্যার PIN দিন",
+    enterPin:"সুরক্ষিত লগইন — ৪-সংখ্যার PIN দিন",
     nyGiftBanner:"🎉 শুভ নববর্ষ ২০২৭! নতুন বছরের উপহার — ৯০ দিন (৩ মাস) একদম ফ্রি!",
     shopNameLbl:"দোকানের নাম *", ownerNameLbl:"মালিকের নাম *", phoneLbl:"মোবাইল নম্বর (১০ সংখ্যা) *",
-    shopTypeLbl:"দোকানের ধরন", addressLbl:"গ্রাম / ঠিকানা", upiLbl:"দোকানের UPI ID (ঐচ্ছিক)",
+    shopTypeLbl:"দোকানের ধরন", addressLbl:"গ্রাম / ঠিকানা", upiLbl:"UPI ID (ঐচ্ছিক)",
     startShopBtn:"দোকান চালু করুন (৯০ দিন ফ্রি)", rechargeNow:"চালু রাখুন",
     totalDue:"মোট বাকি", todayPaid:"আজকের জমা", totalCust:"মোট খদ্দের",
     searchPh:"খদ্দেরের নাম বা নম্বর খুঁজুন...", addCustBtn:"+ খদ্দের",
@@ -863,26 +909,24 @@ const I18N = {
     mahajanTitle:"📦 মহাজন ফর্দ (মাল অর্ডার লিস্ট)", sendWa:"WA পাঠান",
     tagadaTitle:"🔴 ১-ট্যাপ তাগাদা কিউ (বাকি আদায়)",
     tagadaSub:"বাকি থাকা খদ্দেরদের এক ক্লিকে মিষ্টি করে WhatsApp রিমাইন্ডার পাঠান।",
-    vCardTitle:"🪪 দোকানের ডিজিটাল ভিজিটিং কার্ড", downloadPng:"ছবি সেভ",
+    vCardTitle:"🪪 দোকানের ডিজিটাল ভিজিটিং কার্ড", downloadPng:"শেয়ার / সেভ",
     subTitle:"⭐ আমার প্ল্যান ও কোড", rechargeBtn:"কোড বসান",
-    backupTitle:"💾 ১০০% অফলাইন ব্যাকআপ ও রিস্টোর",
-    backupSub:"ফোন হারালে বা বদলালে ডেটা নিরাপদ রাখতে মাঝে মাঝে ব্যাকআপ সেভ করে রাখুন।",
-    waBackupBtn:"📲 আজকের হিসাব নিজের WhatsApp-এ পাঠান", jsonDownloadBtn:"⬇️ ব্যাকআপ ফাইল সেভ",
-    jsonRestoreBtn:"⬆️ ব্যাকআপ রিস্টোর", themeTitle:"🎨 রঙিন থিম ও নিরাপত্তা",
-    pinLockTitle:"🔐 ৪-সংখ্যার PIN লক", shopProfileTitle:"🏪 দোকানের তথ্য বদলান",
+    backupTitle:"💾 লক করা অফলাইন ব্যাকআপ ও রিস্টোর",
+    waBackupBtn:"📲 আজকের হিসাব নিজের WhatsApp-এ পাঠান",
+    themeTitle:"🎨 রঙিন থিম", shopProfileTitle:"🏪 দোকানের তথ্য বদলান",
     logoUploadLbl:"দোকানের ছবি / লোগো (ঐচ্ছিক)", saveBtn:"সেভ করুন",
     bondhuFabText:"মুখে বলুন", navKhata:"খাতা", navCash:"নগদ ও মাল", navReport:"তাগাদা", navSettings:"সেটিং",
     addCustModalTitle:"নতুন খদ্দের যোগ করুন", custNameLbl:"খদ্দেরের নাম *",
-    custPhoneLbl:"মোবাইল নম্বর (ঐচ্ছিক)", openDueLbl:"আগের বাকি (₹)",
-    waTextBill:"📲 WA টেক্সট বিল", pngBillBtn:"🖼️ ছবি বিল (PNG)", txHistory:"লেনদেনের তালিকা",
+    custPhoneLbl:"মোবাইল নম্বর (কল ও WhatsApp-এর জন্য)", openDueLbl:"আগের বাকি (₹)",
+    waTextBill:"📲 WA টেক্সট বিল", txHistory:"লেনদেনের তালিকা",
     rechargeModalTitle:"⭐ Nuri Khata প্ল্যান ও কোড", dueBtn:"+ বাকি", paidBtn:"+ জমা", billBtn:"বিল",
     langLabel:"বাংলা"
   },
   hi: {
-    enterPin:"4-अंकों का PIN डालें",
+    enterPin:"सुरक्षित लॉगिन — 4-अंकों का PIN डालें",
     nyGiftBanner:"🎉 शुभ नववर्ष 2027! नए साल का तोहफ़ा — 90 दिन (3 महीने) बिल्कुल फ़्री!",
     shopNameLbl:"दुकान का नाम *", ownerNameLbl:"मालिक का नाम *", phoneLbl:"मोबाइल नंबर (10 अंक) *",
-    shopTypeLbl:"दुकान का प्रकार", addressLbl:"गाँव / पता", upiLbl:"दुकान का UPI ID (वैकल्पिक)",
+    shopTypeLbl:"दुकान का प्रकार", addressLbl:"गाँव / पता", upiLbl:"UPI ID (वैकल्पिक)",
     startShopBtn:"दुकान शुरू करें (90 दिन फ़्री)", rechargeNow:"चालू रखें",
     totalDue:"कुल बाकी", todayPaid:"आज की जमा", totalCust:"कुल ग्राहक",
     searchPh:"ग्राहक का नाम या नंबर खोजें...", addCustBtn:"+ ग्राहक",
@@ -894,26 +938,24 @@ const I18N = {
     mahajanTitle:"📦 महाजन फ़र्द (माल ऑर्डर)", sendWa:"WA भेजें",
     tagadaTitle:"🔴 1-टैप तगादा क्यू (वसूली)",
     tagadaSub:"बाकी ग्राहकों को एक क्लिक में विनम्र WhatsApp रिमाइंडर भेजें।",
-    vCardTitle:"🪪 दुकान का डिजिटल विजिटिंग कार्ड", downloadPng:"फोटो सेव",
+    vCardTitle:"🪪 दुकान का डिजिटल विजिटिंग कार्ड", downloadPng:"शेयर / सेव",
     subTitle:"⭐ मेरा प्लान व कोड", rechargeBtn:"कोड डालें",
-    backupTitle:"💾 100% ऑफ़लाइन बैकअप व रीस्टोर",
-    backupSub:"फ़ोन बदलने पर डेटा सुरक्षित रखने के लिए नियमित बैकअप सेव रखें।",
-    waBackupBtn:"📲 आज का हिसाब अपने WhatsApp पर भेजें", jsonDownloadBtn:"⬇️ बैकअप फ़ाइल सेव",
-    jsonRestoreBtn:"⬆️ बैकअप रीस्टोर", themeTitle:"🎨 रंगीन थीम व सुरक्षा",
-    pinLockTitle:"🔐 4-अंकों का PIN लॉक", shopProfileTitle:"🏪 दुकान की जानकारी बदलें",
+    backupTitle:"💾 लॉक ऑफ़लाइन बैकअप व रीस्टोर",
+    waBackupBtn:"📲 आज का हिसाब अपने WhatsApp पर भेजें",
+    themeTitle:"🎨 रंगीन थीम", shopProfileTitle:"🏪 दुकान की जानकारी बदलें",
     logoUploadLbl:"दुकान की फ़ोटो / लोगो", saveBtn:"सेव करें",
     bondhuFabText:"बोलकर लिखें", navKhata:"खाता", navCash:"नकद व माल", navReport:"तगादा", navSettings:"सेटिंग",
     addCustModalTitle:"नया ग्राहक जोड़ें", custNameLbl:"ग्राहक का नाम *",
-    custPhoneLbl:"मोबाइल नंबर (वैकल्पिक)", openDueLbl:"पुराना बाकी (₹)",
-    waTextBill:"📲 WA टेक्स्ट बिल", pngBillBtn:"🖼️ फोटो बिल (PNG)", txHistory:"लेन-देन की सूची",
+    custPhoneLbl:"मोबाइल नंबर (कॉल व WhatsApp के लिए)", openDueLbl:"पुराना बाकी (₹)",
+    waTextBill:"📲 WA टेक्स्ट बिल", txHistory:"लेन-देन की सूची",
     rechargeModalTitle:"⭐ Nuri Khata प्लान व कोड", dueBtn:"+ बाकी", paidBtn:"+ जमा", billBtn:"बिल",
     langLabel:"हिन्दी"
   },
   en: {
-    enterPin:"Enter 4-digit PIN",
+    enterPin:"Secure Login — Enter 4-digit PIN",
     nyGiftBanner:"🎉 Happy New Year 2027! Launch Gift — 90 Days (3 Months) Completely Free!",
     shopNameLbl:"Shop Name *", ownerNameLbl:"Owner Name *", phoneLbl:"Mobile Number (10 digits) *",
-    shopTypeLbl:"Shop Type", addressLbl:"Village / Address", upiLbl:"Shop UPI ID (Optional)",
+    shopTypeLbl:"Shop Type", addressLbl:"Village / Address", upiLbl:"UPI ID (Optional)",
     startShopBtn:"Start My Shop (90 Days Free)", rechargeNow:"Renew",
     totalDue:"Total Due", todayPaid:"Today Paid", totalCust:"Customers",
     searchPh:"Search customer name or phone...", addCustBtn:"+ Add",
@@ -925,18 +967,16 @@ const I18N = {
     mahajanTitle:"📦 Wholesale Order List", sendWa:"Send WA",
     tagadaTitle:"🔴 1-Tap Payment Reminder Queue",
     tagadaSub:"Send polite WhatsApp payment reminders to due customers in 1 tap.",
-    vCardTitle:"🪪 Digital Shop Visiting Card", downloadPng:"Save PNG",
+    vCardTitle:"🪪 Digital Shop Visiting Card", downloadPng:"Share / Save",
     subTitle:"⭐ My Plan & Code", rechargeBtn:"Enter Code",
-    backupTitle:"💾 100% Offline Backup & Restore",
-    backupSub:"Keep a backup file safe so you never lose your khata when changing phones.",
-    waBackupBtn:"📲 Send Today Summary to WhatsApp", jsonDownloadBtn:"⬇️ Download Backup",
-    jsonRestoreBtn:"⬆️ Restore Backup", themeTitle:"🎨 Colorful Themes & Security",
-    pinLockTitle:"🔐 4-Digit PIN Lock", shopProfileTitle:"🏪 Edit Shop Profile",
+    backupTitle:"💾 Encrypted Offline Backup & Restore",
+    waBackupBtn:"📲 Send Today Summary to WhatsApp",
+    themeTitle:"🎨 Colorful Themes", shopProfileTitle:"🏪 Edit Shop Profile",
     logoUploadLbl:"Shop Logo / Photo (Optional)", saveBtn:"Save",
     bondhuFabText:"Speak Now", navKhata:"Khata", navCash:"Cash & Items", navReport:"Reminders", navSettings:"Settings",
     addCustModalTitle:"Add New Customer", custNameLbl:"Customer Name *",
-    custPhoneLbl:"Phone (Optional)", openDueLbl:"Opening Due (₹)",
-    waTextBill:"📲 WA Text Bill", pngBillBtn:"🖼️ Image Bill (PNG)", txHistory:"Transactions",
+    custPhoneLbl:"Phone (For Call & WhatsApp)", openDueLbl:"Opening Due (₹)",
+    waTextBill:"📲 WA Text Bill", txHistory:"Transactions",
     rechargeModalTitle:"⭐ Nuri Khata Plans & Code", dueBtn:"+ Due", paidBtn:"+ Paid", billBtn:"Bill",
     langLabel:"EN"
   }
@@ -950,6 +990,7 @@ let activeBillCustId = null;
 let pinBuffer = "";
 let viewOnlyUnlocked = false;
 let confirmCallback = null;
+let idleTimer = null;
 
 function defaultState(){
   return {
@@ -959,6 +1000,9 @@ function defaultState(){
     bigText: false,
     voiceConfirm: true,
     pin: "",
+    dueLimit: 2000,
+    lastBackupDate: "",
+    security: { failedTries: 0, lockUntil: 0, maxSeenTs: Date.now(), clockTampered: false },
     shop: { name: "", owner: "", phone: "", type: "মুদিখানা", address: "", upi: "", logo: DEFAULT_LOGO },
     license: { plan: "TRIAL", ai: true, startedAt: Date.now(), expiresAt: Date.now() + TRIAL_DAYS * 86400000, usedCodes: [] },
     customers: [],
@@ -970,22 +1014,42 @@ function defaultState(){
 
 function loadState(){
   try{
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("nuri_khata_v2_state");
     if(!raw) return defaultState();
-    return Object.assign(defaultState(), JSON.parse(raw));
+    const parsed = JSON.parse(raw);
+    const merged = Object.assign(defaultState(), parsed);
+    merged.security = Object.assign(defaultState().security, parsed.security || {});
+    return merged;
   }catch(e){ return defaultState(); }
 }
-function saveState(){
-  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){ showToast("Storage full!"); }
-}
-function t(key){ return (I18N[state.lang] && I18N[state.lang][key]) || I18N.bn[key] || key; }
 
+function saveState(){
+  try{
+    const now = Date.now();
+    if(now > (state.security.maxSeenTs || 0)) state.security.maxSeenTs = now;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }catch(e){ showToast("Storage full!"); }
+}
+
+// Anti-tamper clock rollback check
+function checkClockTamper(){
+  const now = Date.now();
+  const maxSeen = state.security.maxSeenTs || now;
+  if(now < maxSeen - 12 * 3600000){
+    state.security.clockTampered = true;
+    saveState();
+  }else if(now >= maxSeen){
+    state.security.clockTampered = false;
+    state.security.maxSeenTs = now;
+    saveState();
+  }
+}
+
+function t(key){ return (I18N[state.lang] && I18N[state.lang][key]) || I18N.bn[key] || key; }
 function showToast(msg){
   const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.classList.remove("hidden");
-  clearTimeout(window._toastT);
-  window._toastT = setTimeout(()=>el.classList.add("hidden"), 2600);
+  el.textContent = msg; el.classList.remove("hidden");
+  clearTimeout(window._toastT); window._toastT = setTimeout(()=>el.classList.add("hidden"), 2700);
 }
 
 // Identical license hash engine to Nuri Key Pro
@@ -1024,13 +1088,45 @@ function verifyLicenseCode(code, phone10){
   return { ok:true, plan, code:clean, meta:PLAN_META[plan] };
 }
 
-function getDaysLeft(){ return Math.ceil(((state.license.expiresAt || 0) - Date.now()) / 86400000); }
-function isExpired(){ return getDaysLeft() <= 0; }
+function effectiveNow(){ return Math.max(Date.now(), state.security.maxSeenTs || 0); }
+function getDaysLeft(){ return Math.ceil(((state.license.expiresAt || 0) - effectiveNow()) / 86400000); }
+function isExpired(){ return state.security.clockTampered || getDaysLeft() <= 0; }
 function hasBondhu(){ return !isExpired() && !!state.license.ai; }
 
 function checkWriteAllowed(){
+  checkClockTamper();
+  if(state.security.clockTampered){
+    showToast("⚠️ ফোনের তারিখ ঠিক করুন (তারিখ পেছানো হয়েছে)");
+    return false;
+  }
   if(isExpired()){ openRechargeModal(true); return false; }
   return true;
+}
+
+// PIN-Locked Encrypted Backup Codec (UTF-8 safe XOR + Base64)
+function xorCipherBytes(bytes, keyStr){
+  const k = new TextEncoder().encode(keyStr || "NURI");
+  const out = new Uint8Array(bytes.length);
+  for(let i=0;i<bytes.length;i++) out[i] = bytes[i] ^ k[i % k.length];
+  return out;
+}
+function encryptBackupString(jsonStr, keyStr){
+  const raw = new TextEncoder().encode(jsonStr);
+  const enc = xorCipherBytes(raw, keyStr);
+  let bin = "";
+  for(let i=0;i<enc.length;i++) bin += String.fromCharCode(enc[i]);
+  return JSON.stringify({ nkEncrypted: true, v: 3, payload: btoa(bin) });
+}
+function decryptBackupString(fileText, keyStr){
+  const obj = JSON.parse(fileText);
+  if(obj && obj.nkEncrypted && obj.payload){
+    const bin = atob(obj.payload);
+    const bytes = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+    const dec = xorCipherBytes(bytes, keyStr);
+    return JSON.parse(new TextDecoder().decode(dec));
+  }
+  return obj;
 }
 
 function applyI18n(){
@@ -1042,7 +1138,6 @@ function applyI18n(){
     if(el) el.classList.toggle("active", state.lang === k.toLowerCase());
   });
 }
-
 function setLang(l){ state.lang = l; saveState(); applyI18n(); if(state.onboarded) renderAll(); }
 function cycleLang(){ const o = ["bn","hi","en"]; setLang(o[(o.indexOf(state.lang)+1)%o.length]); }
 
@@ -1065,15 +1160,11 @@ function toggleBigText(){
   document.getElementById("bigTextBtn").classList.toggle("on", state.bigText);
   showToast(state.bigText ? "বড় অক্ষর চালু হয়েছে 👓" : "সাধারণ অক্ষর");
 }
-
 function toggleVoiceConfirm(){
-  state.voiceConfirm = !state.voiceConfirm;
-  saveState();
-  const btn = document.getElementById("voiceConfirmBtn");
-  btn.textContent = state.voiceConfirm ? "🔊" : "🔇";
+  state.voiceConfirm = !state.voiceConfirm; saveState();
+  document.getElementById("voiceConfirmBtn").textContent = state.voiceConfirm ? "🔊" : "🔇";
   showToast(state.voiceConfirm ? "আওয়াজ চালু হয়েছে 🔊" : "আওয়াজ বন্ধ 🔇");
 }
-
 function speakText(text, force){
   if(!force && !state.voiceConfirm) return;
   try{
@@ -1086,43 +1177,38 @@ function speakText(text, force){
   }catch(e){}
 }
 
-// Onboarding with 90-Day Free Trial + 2 Friendly Demo Customers
+// Onboarding (Mobile + 4-Digit PIN + 90 Days Free Gift)
 function completeOnboarding(){
   const name = document.getElementById("obShopName").value.trim();
   const owner = document.getElementById("obOwnerName").value.trim();
   const phone = document.getElementById("obPhone").value.replace(/\D/g, "").slice(-10);
+  const pin = document.getElementById("obPin").value.replace(/\D/g, "");
   const type = document.getElementById("obShopType").value;
   const address = document.getElementById("obAddress").value.trim();
   const upi = document.getElementById("obUpi").value.trim();
-  if(!name || !owner || phone.length !== 10){
-    showToast("দোকানের নাম, মালিকের নাম ও ১০ সংখ্যার নম্বর দিন");
+  if(!name || !owner || phone.length !== 10 || pin.length !== 4){
+    showToast("দোকানের নাম, মালিকের নাম, ১০ সংখ্যার নম্বর ও ৪-সংখ্যার PIN দিন");
     return;
   }
   state.shop = { name, owner, phone, type, address, upi, logo: DEFAULT_LOGO };
+  state.pin = pin;
   state.onboarded = true;
   state.license = { plan: "TRIAL", ai: true, startedAt: Date.now(), expiresAt: Date.now() + TRIAL_DAYS * 86400000, usedCodes: [] };
-  // 2 sample customers so new shopkeepers see how Khata works immediately
   state.customers = [
-    {
-      id: "demo_1", isDemo: true, name: "রহিম শেখ (নমুনা)", phone: "",
-      txs: [{ id:"dt_1", type:"due", amount:250, note:"চাল ও সরিষার তেল", ts: Date.now() - 2 * 86400000 }]
-    },
-    {
-      id: "demo_2", isDemo: true, name: "অমল মণ্ডল (নমুনা)", phone: "",
-      txs: [{ id:"dt_2", type:"due", amount:420, note:"আগের মাসের বাকি", ts: Date.now() - 18 * 86400000 }]
-    }
+    { id:"demo_1", isDemo:true, name:"রহিম শেখ (নমুনা)", phone:"", txs:[{ id:"dt_1", type:"due", amount:250, note:"চাল ও সরিষার তেল", ts:Date.now() - 2*86400000 }] },
+    { id:"demo_2", isDemo:true, name:"অমল মণ্ডল (নমুনা)", phone:"", txs:[{ id:"dt_2", type:"due", amount:420, note:"আগের মাসের বাকি", ts:Date.now() - 18*86400000 }] }
   ];
   state.rates = [
-    { id: "r_1", name: "মিনিকেট চাল", price: "₹৫৬/কেজি" },
-    { id: "r_2", name: "সরিষার তেল", price: "₹১৪৫/লিটার" }
+    { id:"r_1", name:"মিনিকেট চাল", price:"₹৫৬/কেজি" },
+    { id:"r_2", name:"সরিষার তেল", price:"₹১৪৫/লিটার" }
   ];
   saveState();
   document.getElementById("onboardScreen").classList.add("hidden");
   document.getElementById("appShell").classList.remove("hidden");
   renderAll();
-  const welcomeMsg = `শুভ নববর্ষ! ${name} নুরি খাতায় চালু হয়েছে। ৯০ দিন একদম ফ্রি!`;
-  showToast("স্বাগতম! ৯০ দিন (৩ মাস) একদম ফ্রি চালু হলো 🎉");
-  speakText(welcomeMsg);
+  resetIdleTimer();
+  showToast("স্বাগতম! ৯০ দিন (৩ মাস) একদম ফ্রি ও ফুল সিকিউরিটি চালু হলো 🎉");
+  speakText(`শুভ নববর্ষ! ${name} নুরি খাতায় চালু হয়েছে। ৯০ দিন একদম ফ্রি!`);
 }
 
 function clearDemoCustomers(){
@@ -1131,41 +1217,77 @@ function clearDemoCustomers(){
   showToast("নমুনা খদ্দের মুছে ফেলা হয়েছে — এবার আসল হিসাব লিখুন ✅");
 }
 
-// PIN Lock
-function checkPinLock(){
-  if(state.onboarded && state.pin && state.pin.length === 4){
-    document.getElementById("pinLogo").src = state.shop.logo || DEFAULT_LOGO;
-    document.getElementById("pinTitle").textContent = state.shop.name || "Nuri Khata";
-    document.getElementById("pinScreen").classList.remove("hidden");
+// Secure Mobile + PIN Login + 5-Try Lockout + 5-Min Auto-Lock
+function lockAppNow(){
+  if(!state.pin){ showToast("সেটিং থেকে PIN সেট করুন"); return; }
+  document.getElementById("pinLogo").src = state.shop.logo || DEFAULT_LOGO;
+  document.getElementById("pinTitle").textContent = state.shop.name || "Nuri Khata";
+  document.getElementById("pinPhoneBadge").textContent = "📱 +91 " + (state.shop.phone || "");
+  document.getElementById("pinScreen").classList.remove("hidden");
+  updateLockoutUI();
+}
+function resetIdleTimer(){
+  clearTimeout(idleTimer);
+  if(state.onboarded && state.pin){
+    idleTimer = setTimeout(()=>{ lockAppNow(); }, AUTO_LOCK_MS);
+  }
+}
+["click","touchstart","keydown"].forEach(ev=>window.addEventListener(ev, resetIdleTimer, { passive:true }));
+
+function updateLockoutUI(){
+  const rem = Math.ceil(((state.security.lockUntil || 0) - Date.now()) / 1000);
+  const box = document.getElementById("lockoutBox");
+  if(rem > 0){
+    box.textContent = `🔒 ৫ বার ভুল PIN! ${rem} সেকেন্ড পর আবার চেষ্টা করুন।`;
+    box.classList.remove("hidden");
+    setTimeout(updateLockoutUI, 1000);
     return true;
   }
+  box.classList.add("hidden");
   return false;
 }
 function updatePinDots(){ document.querySelectorAll("#pinDots .pin-dot").forEach((d,i)=>d.classList.toggle("filled", i < pinBuffer.length)); }
 function pinPress(d){
+  if(updateLockoutUI()) return;
   if(pinBuffer.length >= 4) return;
   pinBuffer += d; updatePinDots();
   if(pinBuffer.length === 4){
-    if(pinBuffer === state.pin){ pinBuffer = ""; updatePinDots(); document.getElementById("pinScreen").classList.add("hidden"); }
-    else{ showToast("ভুল PIN! আবার চেষ্টা করুন"); pinBuffer = ""; updatePinDots(); }
+    if(pinBuffer === state.pin){
+      pinBuffer = ""; updatePinDots();
+      state.security.failedTries = 0; state.security.lockUntil = 0; saveState();
+      document.getElementById("pinScreen").classList.add("hidden");
+      resetIdleTimer();
+    }else{
+      pinBuffer = ""; updatePinDots();
+      state.security.failedTries = (state.security.failedTries || 0) + 1;
+      if(state.security.failedTries >= 5){
+        state.security.lockUntil = Date.now() + 120000;
+        state.security.failedTries = 0;
+        saveState(); updateLockoutUI();
+      }else{
+        saveState();
+        showToast(`ভুল PIN! (${5 - state.security.failedTries} বার বাকি)`);
+      }
+    }
   }
 }
 function pinClear(){ pinBuffer = ""; updatePinDots(); }
 function pinBack(){ pinBuffer = pinBuffer.slice(0,-1); updatePinDots(); }
 
-function togglePinSetup(){
-  if(state.pin){
-    openConfirm("PIN লক বন্ধ করবেন?", "অ্যাপ খোলার সময় আর PIN চাইবে না।", ()=>{
-      state.pin = ""; saveState(); renderSettings(); showToast("PIN লক বন্ধ হয়েছে");
-    });
-  }else{
-    const p = prompt("নতুন ৪-সংখ্যার PIN লিখুন (যেমন: 1234):");
-    if(p && /^\d{4}$/.test(p.trim())){ state.pin = p.trim(); saveState(); renderSettings(); showToast("PIN লক চালু হয়েছে 🔐"); }
-    else if(p !== null){ showToast("ঠিক ৪টি সংখ্যা দিন (যেমন 1234)"); }
-  }
+function changePinSetup(){
+  const p = prompt("নতুন ৪-সংখ্যার PIN লিখুন (যেমন: 1234):");
+  if(p && /^\d{4}$/.test(p.trim())){
+    state.pin = p.trim(); saveState(); renderSettings(); showToast("নতুন PIN সেভ হয়েছে 🔐");
+  }else if(p !== null){ showToast("ঠিক ৪টি সংখ্যা দিন"); }
 }
 
-// Navigation
+function saveDueLimit(){
+  const v = Number(document.getElementById("setDueLimit").value || 0);
+  if(v < 100){ showToast("কমপক্ষে ₹১০০ লিমিট দিন"); return; }
+  state.dueLimit = v; saveState(); renderCustomers(); showToast("বাকি লিমিট ₹" + v + " সেট হয়েছে ⚠️");
+}
+
+// Navigation & Helpers
 function switchTab(name){
   ["Khata","Cash","Report","Settings"].forEach(n=>{
     document.getElementById("tab"+n).classList.toggle("hidden", n !== name);
@@ -1178,7 +1300,6 @@ function switchTab(name){
 function openModal(id){ document.getElementById(id).classList.remove("hidden"); }
 function closeModal(id){ document.getElementById(id).classList.add("hidden"); }
 function openGuideModal(){ openModal("guideModal"); }
-
 function openConfirm(title, msg, cb){
   document.getElementById("confirmTitle").textContent = title;
   document.getElementById("confirmMsg").textContent = msg;
@@ -1191,13 +1312,12 @@ function calcCustDue(c){ return (c.txs || []).reduce((sum, x)=> sum + (x.type ==
 function calcDaysAgo(c){
   const dues = (c.txs || []).filter(x=>x.type === "due");
   if(!dues.length) return 0;
-  return Math.max(0, Math.floor((Date.now() - Math.min(...dues.map(x=>x.ts || Date.now()))) / 86400000));
+  return Math.max(0, Math.floor((effectiveNow() - Math.min(...dues.map(x=>x.ts || Date.now()))) / 86400000));
 }
 function todayStr(){ return new Date().toISOString().slice(0,10); }
 function fmtDate(ts){ return new Date(ts).toLocaleDateString("bn-IN", { day:"numeric", month:"short" }); }
 function esc(s){ return String(s||"").replace(/[&<>"']/g, m=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
 
-// Calm Gift-First Header & Banner (Zero money banner for first 83 days!)
 function renderHeaderAndBanner(){
   document.getElementById("hdrLogo").src = state.shop.logo || DEFAULT_LOGO;
   document.getElementById("hdrShopName").textContent = state.shop.name || "Nuri Khata";
@@ -1210,10 +1330,13 @@ function renderHeaderAndBanner(){
   const banner = document.getElementById("expiryBanner");
   const bTxt = document.getElementById("expiryBannerText");
 
-  if(days <= 0){
+  if(state.security.clockTampered){
+    pill.textContent = "⚠️ তারিখ ভুল";
+    banner.classList.remove("hidden"); banner.classList.add("expired");
+    bTxt.textContent = "ফোনের ঘড়ির তারিখ পেছানো হয়েছে — সঠিক তারিখ সেট করুন।";
+  }else if(days <= 0){
     pill.textContent = "⚠️ মেয়াদ শেষ";
-    banner.classList.remove("hidden");
-    banner.classList.add("expired");
+    banner.classList.remove("hidden"); banner.classList.add("expired");
     bTxt.textContent = "মেয়াদ শেষ — নতুন হিসাব লিখতে চালু করুন";
   }else if(days <= 7){
     pill.textContent = "⏳ " + days + " দিন বাকি";
@@ -1223,11 +1346,19 @@ function renderHeaderAndBanner(){
     pill.textContent = state.license.plan === "TRIAL" ? "🎁 ফ্রি গিফট" : (state.license.ai ? "🤝 নুরি বন্ধু" : "📒 বেসিক");
     banner.classList.add("hidden");
   }
+
+  // Night closing backup reminder (after 8 PM if not backed up today)
+  const hr = new Date().getHours();
+  const showNight = hr >= 20 && state.lastBackupDate !== todayStr() && state.customers.some(c=>!c.isDemo);
+  document.getElementById("nightBackupBanner").classList.toggle("hidden", !showNight);
 }
 
 function setCustFilter(f){
   custFilter = f;
-  ["All","Due","Red"].forEach(k=>{ document.getElementById("flt"+k).classList.toggle("active", f === k.toLowerCase()); });
+  ["All","Due","Red","Limit"].forEach(k=>{
+    const el = document.getElementById("flt"+k);
+    if(el) el.classList.toggle("active", f === k.toLowerCase());
+  });
   renderCustomers();
 }
 function clearSearch(){ document.getElementById("custSearch").value = ""; renderCustomers(); }
@@ -1235,11 +1366,11 @@ function clearSearch(){ document.getElementById("custSearch").value = ""; render
 function renderCustomers(){
   const q = document.getElementById("custSearch").value.trim().toLowerCase();
   document.getElementById("searchClearBtn").classList.toggle("hidden", !q);
-  const hasDemo = state.customers.some(c=>c.isDemo);
-  document.getElementById("demoBanner").classList.toggle("hidden", !hasDemo);
+  document.getElementById("demoBanner").classList.toggle("hidden", !state.customers.some(c=>c.isDemo));
 
   let totalDue = 0, todayPaid = 0;
   const td = todayStr();
+  const limit = Number(state.dueLimit || 2000);
   state.customers.forEach(c=>{
     const d = calcCustDue(c);
     if(d > 0) totalDue += d;
@@ -1255,6 +1386,7 @@ function renderCustomers(){
   if(q) list = list.filter(c=>c.name.toLowerCase().includes(q) || (c.phone||"").includes(q));
   if(custFilter === "due") list = list.filter(c=>c.due > 0);
   if(custFilter === "red") list = list.filter(c=>c.due > 0 && c.daysAgo >= 15);
+  if(custFilter === "limit") list = list.filter(c=>c.due >= limit);
   list.sort((a,b)=>b.due - a.due);
 
   const box = document.getElementById("customerList");
@@ -1266,12 +1398,20 @@ function renderCustomers(){
     </div>`;
     return;
   }
-  box.innerHTML = list.map(c=>`
-    <div class="cust-item">
+  box.innerHTML = list.map(c=>{
+    const over = c.due >= limit;
+    return `
+    <div class="cust-item ${over ? "over-limit" : ""}">
       <div class="cust-top">
         <div>
-          <div class="cust-name">${esc(c.name)}${c.isDemo ? `<span class="demo-tag">নমুনা</span>` : ""}${c.due > 0 && c.daysAgo >= 15 ? `<span class="red-badge">${c.daysAgo} দিন বাকি</span>` : ""}</div>
-          <div class="cust-meta">${c.phone ? "📞 "+esc(c.phone) : "নম্বর নেই"} • ${(c.txs||[]).length} এন্ট্রি</div>
+          <div class="cust-name">
+            <span>${esc(c.name)}</span>
+            ${c.phone ? `<a class="call-pill" href="tel:${esc(c.phone)}">📞 কল</a>` : ""}
+            ${c.isDemo ? `<span class="demo-tag">নমুনা</span>` : ""}
+            ${over ? `<span class="limit-badge">⚠️ লিমিট পার</span>` : ""}
+            ${c.due > 0 && c.daysAgo >= 15 ? `<span class="red-badge">${c.daysAgo} দিন</span>` : ""}
+          </div>
+          <div class="cust-meta">${c.phone ? esc(c.phone) + " • " : ""}${(c.txs||[]).length} এন্ট্রি</div>
         </div>
         <div class="cust-due ${c.due > 0 ? "red" : "green"}">₹${Math.abs(c.due).toLocaleString("en-IN")}<div style="font-size:10.5px;font-weight:700;">${c.due > 0 ? "বাকি" : (c.due < 0 ? "অগ্রিম" : "শোধ")}</div></div>
       </div>
@@ -1281,19 +1421,15 @@ function renderCustomers(){
         <button class="btn btn-primary" onclick="openBillModal('${c.id}')">${t("billBtn")}</button>
         <button class="btn btn-outline" style="flex:0 0 auto;padding:8px 10px;" onclick="deleteCustomer('${c.id}')">🗑️</button>
       </div>
-    </div>
-  `).join("");
+    </div>`;
+  }).join("");
 }
 
 function openAddCustomerModal(){
   if(!checkWriteAllowed()) return;
-  document.getElementById("newCustName").value = "";
-  document.getElementById("newCustPhone").value = "";
-  document.getElementById("newCustDue").value = "";
-  document.getElementById("newCustNote").value = "";
+  ["newCustName","newCustPhone","newCustDue","newCustNote"].forEach(id=>document.getElementById(id).value = "");
   openModal("addCustModal");
 }
-
 function saveNewCustomer(){
   if(!checkWriteAllowed()) return;
   const name = document.getElementById("newCustName").value.trim();
@@ -1303,90 +1439,71 @@ function saveNewCustomer(){
   if(!name){ showToast("খদ্দেরের নাম লিখুন"); return; }
   const c = { id: "c_" + Date.now() + "_" + Math.floor(Math.random()*999), name, phone, txs: [] };
   if(due > 0) c.txs.push({ id:"t_"+Date.now(), type:"due", amount:due, note, ts:Date.now() });
-  state.customers.unshift(c);
-  saveState();
-  closeModal("addCustModal");
-  renderCustomers();
+  state.customers.unshift(c); saveState(); closeModal("addCustModal"); renderCustomers();
   showToast(name + " যোগ হয়েছে ✅");
   if(due > 0) speakText(`${name}-এর ${due} টাকা বাকি লেখা হয়েছে`);
 }
 
-// Mini Calculator inside Tx Modal + 1-Tap Shop Item Chips
-function calcAppend(op){
-  const el = document.getElementById("txAmount");
-  el.value = (el.value || "") + op;
-  el.focus();
-}
+// Mini Calculator + 1-Tap Shop Item Chips
+function calcAppend(op){ const el = document.getElementById("txAmount"); el.value = (el.value || "") + op; el.focus(); }
 function safeEvalExpr(raw){
   const clean = convertDigitsToEn(String(raw || "")).replace(/[^0-9+\-*.()]/g, "");
   if(!clean) return 0;
-  try{
-    const val = Function('"use strict";return (' + clean + ')')();
-    return Number.isFinite(val) && val > 0 ? Math.round(val * 100) / 100 : 0;
-  }catch(e){ return 0; }
+  try{ const val = Function('"use strict";return (' + clean + ')')(); return Number.isFinite(val) && val > 0 ? Math.round(val * 100) / 100 : 0; }
+  catch(e){ return 0; }
 }
 function calcEval(){
-  const el = document.getElementById("txAmount");
-  const v = safeEvalExpr(el.value);
-  if(v > 0){ el.value = String(v); showToast("মোট: ₹" + v); }
-  else{ showToast("সঠিক সংখ্যা লিখুন"); }
+  const el = document.getElementById("txAmount"); const v = safeEvalExpr(el.value);
+  if(v > 0){ el.value = String(v); showToast("মোট: ₹" + v); } else { showToast("সঠিক সংখ্যা লিখুন"); }
 }
-
 function renderQuickItemChips(){
   const items = SHOP_ITEM_CHIPS[state.shop.type] || SHOP_ITEM_CHIPS["মুদিখানা"];
   document.getElementById("quickItemChips").innerHTML = items.map(it=>`<button type="button" class="item-chip" onclick="appendItemChip('${esc(it)}')">+ ${esc(it)}</button>`).join("");
 }
-function appendItemChip(word){
-  const el = document.getElementById("txNote");
-  el.value = el.value.trim() ? el.value.trim() + ", " + word : word;
-}
+function appendItemChip(word){ const el = document.getElementById("txNote"); el.value = el.value.trim() ? el.value.trim() + ", " + word : word; }
 
 function openTxModal(cid, type){
   if(!checkWriteAllowed()) return;
-  activeTxCustId = cid;
-  activeTxType = type;
-  const c = state.customers.find(x=>x.id === cid);
-  if(!c) return;
+  activeTxCustId = cid; activeTxType = type;
+  const c = state.customers.find(x=>x.id === cid); if(!c) return;
   document.getElementById("txModalTitle").textContent = c.name + (type === "due" ? " — বাকি লিখুন" : " — জমা লিখুন");
-  document.getElementById("txAmount").value = "";
-  document.getElementById("txNote").value = "";
+  document.getElementById("txAmount").value = ""; document.getElementById("txNote").value = "";
   renderQuickItemChips();
   document.getElementById("txSaveBtn").className = "btn btn-block " + (type === "due" ? "btn-danger" : "btn-success");
-  openModal("txModal");
-  setTimeout(()=>document.getElementById("txAmount").focus(), 120);
+  openModal("txModal"); setTimeout(()=>document.getElementById("txAmount").focus(), 120);
 }
-
 function saveTransaction(){
   if(!checkWriteAllowed()) return;
   const amt = safeEvalExpr(document.getElementById("txAmount").value);
   const note = document.getElementById("txNote").value.trim() || (activeTxType === "due" ? "দোকানের মাল" : "নগদ জমা");
   if(amt <= 0){ showToast("সঠিক টাকা লিখুন"); return; }
-  const c = state.customers.find(x=>x.id === activeTxCustId);
-  if(!c) return;
+  const c = state.customers.find(x=>x.id === activeTxCustId); if(!c) return;
   c.txs.unshift({ id:"t_"+Date.now(), type:activeTxType, amount:amt, note, ts:Date.now() });
-  saveState();
-  closeModal("txModal");
-  renderCustomers();
+  saveState(); closeModal("txModal"); renderCustomers();
   const label = activeTxType === "due" ? "বাকি" : "জমা";
-  showToast(`${c.name}: ${label} ₹${amt} সেভ হয়েছে ✅`);
-  speakText(`${c.name.replace(" (নমুনা)","")}-এর ${amt} টাকা ${label} হয়েছে`);
+  const newDue = calcCustDue(c);
+  const cleanName = c.name.replace(" (নমুনা)","");
+  if(activeTxType === "due" && newDue >= Number(state.dueLimit || 2000)){
+    showToast(`⚠️ সতর্কতা: ${cleanName}-এর বাকি ₹${newDue} লিমিট ছাড়িয়েছে!`);
+    speakText(`${cleanName}-এর ${amt} টাকা বাকি লেখা হয়েছে। সাবধান, মোট বাকি ${newDue} টাকা লিমিট ছাড়িয়ে গেছে!`);
+  }else{
+    showToast(`${cleanName}: ${label} ₹${amt} সেভ হয়েছে ✅`);
+    speakText(`${cleanName}-এর ${amt} টাকা ${label} হয়েছে`);
+  }
 }
-
 function deleteCustomer(cid){
   if(!checkWriteAllowed()) return;
-  const c = state.customers.find(x=>x.id === cid);
-  if(!c) return;
+  const c = state.customers.find(x=>x.id === cid); if(!c) return;
   openConfirm("খদ্দের মুছবেন?", `"${c.name}" ও তাঁর সব হিসাব মুছে যাবে।`, ()=>{
     state.customers = state.customers.filter(x=>x.id !== cid);
     saveState(); renderCustomers(); showToast("খদ্দের মুছে ফেলা হয়েছে");
   });
 }
 
-// Bill Modal & PNG Receipt
+// Bill Modal & Direct Web-Share PNG Receipt
 function openBillModal(cid){
   activeBillCustId = cid;
-  const c = state.customers.find(x=>x.id === cid);
-  if(!c) return;
+  const c = state.customers.find(x=>x.id === cid); if(!c) return;
   const due = calcCustDue(c);
   document.getElementById("billCustName").textContent = c.name;
   document.getElementById("billSummaryBox").innerHTML = `
@@ -1397,8 +1514,7 @@ function openBillModal(cid){
       </div>
       <div style="font-size:22px;font-weight:900;color:${due > 0 ? "var(--danger)" : "var(--success)"};">₹${Math.abs(due).toLocaleString("en-IN")}</div>
     </div>`;
-  const txBox = document.getElementById("billTxList");
-  txBox.innerHTML = (c.txs||[]).map(x=>`
+  document.getElementById("billTxList").innerHTML = (c.txs||[]).map(x=>`
     <div class="tx-row">
       <div><div style="font-weight:700;">${esc(x.note)}</div><div style="font-size:11.5px;color:var(--muted);">${fmtDate(x.ts)} • ${x.type === "due" ? "বাকি" : "জমা"}</div></div>
       <div style="display:flex;align-items:center;gap:8px;">
@@ -1408,35 +1524,42 @@ function openBillModal(cid){
     </div>`).join("") || `<div style="color:var(--muted);font-size:13px;padding:10px 0;">কোনো লেনদেন নেই।</div>`;
   openModal("billModal");
 }
-
 function deleteTx(cid, tid){
   if(!checkWriteAllowed()) return;
   openConfirm("এন্ট্রি মুছবেন?", "এই হিসাবের এন্ট্রিটি মুছে ফেলা হবে।", ()=>{
-    const c = state.customers.find(x=>x.id === cid);
-    if(!c) return;
-    c.txs = c.txs.filter(x=>x.id !== tid);
-    saveState(); renderCustomers(); openBillModal(cid);
+    const c = state.customers.find(x=>x.id === cid); if(!c) return;
+    c.txs = c.txs.filter(x=>x.id !== tid); saveState(); renderCustomers(); openBillModal(cid);
   });
 }
-
 function shareBillTextWA(){
-  const c = state.customers.find(x=>x.id === activeBillCustId);
-  if(!c) return;
+  const c = state.customers.find(x=>x.id === activeBillCustId); if(!c) return;
   const due = calcCustDue(c);
   const recent = (c.txs||[]).slice(0,5).map(x=>`• ${fmtDate(x.ts)}: ${x.note} (${x.type==="due"?"বাকি":"জমা"} ₹${x.amount})`).join("\n");
   const msg = `🏪 *${state.shop.name}*\nখদ্দের: *${c.name}*\nমোট বাকি: *₹${due}*\n\nসাম্প্রতিক হিসাব:\n${recent || "কোনো এন্ট্রি নেই"}${state.shop.upi ? "\n\nUPI পেমেন্ট: " + state.shop.upi : ""}\n\n— ধন্যবাদ! (Nuri Khata)`;
   window.open(`https://wa.me/${c.phone ? "91"+c.phone : ""}?text=${encodeURIComponent(msg)}`, "_blank");
 }
 
-function downloadBillPng(){
+function shareCanvasPng(canvas, filename, shareText){
+  canvas.toBlob(async blob=>{
+    if(blob && navigator.canShare && navigator.share){
+      const file = new File([blob], filename, { type:"image/png" });
+      if(navigator.canShare({ files:[file] })){
+        try{ await navigator.share({ files:[file], title:state.shop.name, text:shareText }); return; }catch(e){}
+      }
+    }
+    const link = document.createElement("a");
+    link.download = filename; link.href = canvas.toDataURL("image/png"); link.click();
+    showToast("ছবি সেভ হয়েছে 🖼️");
+  }, "image/png");
+}
+
+function shareOrDownloadBillPng(){
   if(!checkWriteAllowed()) return;
-  const c = state.customers.find(x=>x.id === activeBillCustId);
-  if(!c) return;
+  const c = state.customers.find(x=>x.id === activeBillCustId); if(!c) return;
   const canvas = document.getElementById("billCanvas");
   const ctx = canvas.getContext("2d");
   const W = canvas.width, H = canvas.height;
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
   const grad = ctx.createLinearGradient(0, 0, W, 160);
   grad.addColorStop(0, "#065f46"); grad.addColorStop(1, "#0f766e");
   ctx.fillStyle = grad; ctx.fillRect(0, 0, W, 160);
@@ -1464,11 +1587,7 @@ function downloadBillPng(){
     });
     if(state.shop.upi){ ctx.fillStyle = "#0f766e"; ctx.font = "bold 19px sans-serif"; ctx.fillText("UPI ID: " + state.shop.upi, 36, H - 72); }
     ctx.fillStyle = "#64748b"; ctx.font = "16px sans-serif"; ctx.fillText("Powered by Nuri Khata • নুরি খাতা", 36, H - 32);
-    const link = document.createElement("a");
-    link.download = `bill-${c.name.replace(/\s+/g,"_")}.png`;
-    link.href = canvas.toDataURL("image/png");
-    link.click();
-    showToast("ছবি বিল ডাউনলোড হয়েছে 🖼️");
+    shareCanvasPng(canvas, `bill-${c.name.replace(/\s+/g,"_")}.png`, `${state.shop.name} — ${c.name}-এর বিল (বাকি ₹${due})`);
   };
   const im = new Image();
   im.onload = ()=>{ ctx.drawImage(im, 32, 32, 92, 92); drawRest(); };
@@ -1483,8 +1602,7 @@ function addCashEntry(type){
   const note = document.getElementById("cashNote").value.trim() || (type === "in" ? "নগদ বিক্রি" : "দোকানের খরচ");
   if(amt <= 0){ showToast("সঠিক টাকা লিখুন"); return; }
   state.cash.unshift({ id:"k_"+Date.now(), type, amount:amt, note, ts:Date.now() });
-  document.getElementById("cashAmount").value = "";
-  document.getElementById("cashNote").value = "";
+  document.getElementById("cashAmount").value = ""; document.getElementById("cashNote").value = "";
   saveState(); renderCashAndMahajan();
   showToast((type === "in" ? "নগদ বিক্রি ₹" : "খরচ ₹") + amt + " সেভ হয়েছে");
   speakText((type === "in" ? "নগদ বিক্রি " : "দোকানের খরচ ") + amt + " টাকা লেখা হয়েছে");
@@ -1492,11 +1610,9 @@ function addCashEntry(type){
 function deleteCashEntry(id){
   if(!checkWriteAllowed()) return;
   openConfirm("এন্ট্রি মুছবেন?", "এই নগদ/খরচ এন্ট্রিটি মুছে যাবে।", ()=>{
-    state.cash = state.cash.filter(x=>x.id !== id);
-    saveState(); renderCashAndMahajan();
+    state.cash = state.cash.filter(x=>x.id !== id); saveState(); renderCashAndMahajan();
   });
 }
-
 function addRateItem(){
   if(!checkWriteAllowed()) return;
   const name = document.getElementById("rateItemName").value.trim();
@@ -1504,28 +1620,17 @@ function addRateItem(){
   if(!name || !price){ showToast("মালের নাম ও দাম লিখুন"); return; }
   state.rates = state.rates || [];
   state.rates.unshift({ id:"r_"+Date.now(), name, price });
-  document.getElementById("rateItemName").value = "";
-  document.getElementById("rateItemPrice").value = "";
-  saveState(); renderCashAndMahajan();
-  showToast("দামের তালিকায় যোগ হয়েছে 🏷️");
+  document.getElementById("rateItemName").value = ""; document.getElementById("rateItemPrice").value = "";
+  saveState(); renderCashAndMahajan(); showToast("দামের তালিকায় যোগ হয়েছে 🏷️");
 }
-function deleteRateItem(id){
-  state.rates = (state.rates || []).filter(x=>x.id !== id);
-  saveState(); renderCashAndMahajan();
-}
-
+function deleteRateItem(id){ state.rates = (state.rates || []).filter(x=>x.id !== id); saveState(); renderCashAndMahajan(); }
 function addMahajanItem(){
   if(!checkWriteAllowed()) return;
-  const txt = document.getElementById("mahajanInput").value.trim();
-  if(!txt) return;
+  const txt = document.getElementById("mahajanInput").value.trim(); if(!txt) return;
   state.mahajan.unshift({ id:"m_"+Date.now(), text:txt, done:false });
-  document.getElementById("mahajanInput").value = "";
-  saveState(); renderCashAndMahajan();
+  document.getElementById("mahajanInput").value = ""; saveState(); renderCashAndMahajan();
 }
-function toggleMahajan(id){
-  const it = state.mahajan.find(x=>x.id === id);
-  if(it){ it.done = !it.done; saveState(); renderCashAndMahajan(); }
-}
+function toggleMahajan(id){ const it = state.mahajan.find(x=>x.id === id); if(it){ it.done = !it.done; saveState(); renderCashAndMahajan(); } }
 function deleteMahajan(id){ state.mahajan = state.mahajan.filter(x=>x.id !== id); saveState(); renderCashAndMahajan(); }
 function shareMahajanWA(){
   const pending = state.mahajan.filter(x=>!x.done);
@@ -1535,12 +1640,9 @@ function shareMahajanWA(){
 }
 
 function renderCashAndMahajan(){
-  const td = todayStr();
-  let cIn = 0, cOut = 0;
+  const td = todayStr(); let cIn = 0, cOut = 0;
   state.cash.forEach(x=>{
-    if(new Date(x.ts).toISOString().slice(0,10) === td){
-      if(x.type === "in") cIn += Number(x.amount); else cOut += Number(x.amount);
-    }
+    if(new Date(x.ts).toISOString().slice(0,10) === td){ if(x.type === "in") cIn += Number(x.amount); else cOut += Number(x.amount); }
   });
   document.getElementById("statTodayCash").textContent = "₹" + cIn.toLocaleString("en-IN");
   document.getElementById("statTodayExp").textContent = "₹" + cOut.toLocaleString("en-IN");
@@ -1574,8 +1676,34 @@ function renderCashAndMahajan(){
     </div>`).join("") || `<div style="color:var(--muted);font-size:13px;">ফুরিয়ে যাওয়া মালের নাম লিখে রাখুন।</div>`;
 }
 
-// Reports, Tagada & Visiting Card
+// Reports, Monthly Print/PDF, Tagada & Visiting Card
+function getMonthlyMetrics(){
+  const ym = new Date().toISOString().slice(0,7);
+  let mCashIn = 0, mCashOut = 0, mPaid = 0, mDueAdded = 0;
+  state.cash.forEach(x=>{
+    if(new Date(x.ts).toISOString().slice(0,7) === ym){
+      if(x.type === "in") mCashIn += Number(x.amount); else mCashOut += Number(x.amount);
+    }
+  });
+  state.customers.forEach(c=>{
+    (c.txs||[]).forEach(x=>{
+      if(new Date(x.ts).toISOString().slice(0,7) === ym){
+        if(x.type === "due") mDueAdded += Number(x.amount); else mPaid += Number(x.amount);
+      }
+    });
+  });
+  const totalDue = state.customers.reduce((s,c)=>s + Math.max(0, calcCustDue(c)), 0);
+  return { ym, mCashIn, mCashOut, mPaid, mDueAdded, totalDue };
+}
+
 function renderReports(){
+  const m = getMonthlyMetrics();
+  document.getElementById("monthlySummaryBox").innerHTML = `
+    <div><b>এই মাসের নগদ বিক্রি:</b> <span style="color:var(--success);font-weight:800;">₹${m.mCashIn.toLocaleString("en-IN")}</span></div>
+    <div><b>এই মাসের বাকি আদায় (জমা):</b> <span style="color:var(--success);font-weight:800;">₹${m.mPaid.toLocaleString("en-IN")}</span></div>
+    <div><b>এই মাসের দোকানের খরচ:</b> <span style="color:var(--danger);font-weight:800;">₹${m.mCashOut.toLocaleString("en-IN")}</span></div>
+    <div><b>মোট বকেয়া (সব খদ্দের):</b> <span style="color:var(--danger);font-weight:800;">₹${m.totalDue.toLocaleString("en-IN")}</span></div>`;
+
   const dueList = state.customers.map(c=>({ ...c, due:calcCustDue(c), daysAgo:calcDaysAgo(c) }))
     .filter(c=>c.due > 0).sort((a,b)=>b.daysAgo - a.daysAgo || b.due - a.due);
   document.getElementById("tagadaList").innerHTML = dueList.map(c=>`
@@ -1589,9 +1717,32 @@ function renderReports(){
   drawVisitingCard();
 }
 
+function printMonthlyReport(){
+  const m = getMonthlyMetrics();
+  const rows = state.customers.map(c=>({ n:c.name, p:c.phone, d:calcCustDue(c) })).filter(x=>x.d>0).sort((a,b)=>b.d-a.d);
+  const w = window.open("", "_blank");
+  if(!w){ showToast("পপআপ ব্লক আছে — Allow করুন"); return; }
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(state.shop.name)} — মাসিক রিপোর্ট</title>
+    <style>body{font-family:sans-serif;padding:24px;color:#0f172a;}h1{color:#0f766e;margin-bottom:4px;}table{width:100%;border-collapse:collapse;margin-top:14px;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;}th{background:#f1f5f9;} .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0;} .box{border:1px solid #cbd5e1;border-radius:8px;padding:10px;}</style></head><body>
+    <h1>${esc(state.shop.name)} — মাসিক খাতা রিপোর্ট (${m.ym})</h1>
+    <div>প্রোঃ ${esc(state.shop.owner)} • 📞 ${esc(state.shop.phone)} ${state.shop.address ? "• "+esc(state.shop.address) : ""}</div>
+    <div class="grid">
+      <div class="box"><b>মাসের নগদ বিক্রি:</b> ₹${m.mCashIn.toLocaleString("en-IN")}</div>
+      <div class="box"><b>মাসের বাকি আদায়:</b> ₹${m.mPaid.toLocaleString("en-IN")}</div>
+      <div class="box"><b>মাসের খরচ:</b> ₹${m.mCashOut.toLocaleString("en-IN")}</div>
+      <div class="box"><b>মোট বকেয়া:</b> ₹${m.totalDue.toLocaleString("en-IN")}</div>
+    </div>
+    <h3>বাকি থাকা খদ্দেরদের তালিকা</h3>
+    <table><tr><th>#</th><th>খদ্দেরের নাম</th><th>মোবাইল</th><th>বাকি (₹)</th></tr>
+    ${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td><td>${esc(r.p||"—")}</td><td>₹${r.d.toLocaleString("en-IN")}</td></tr>`).join("") || `<tr><td colspan="4">কোনো বাকি নেই</td></tr>`}
+    </table>
+    <p style="margin-top:20px;font-size:12px;color:#64748b;">Generated by Nuri Khata (নুরি খাতা) • ${new Date().toLocaleDateString("bn-IN")}</p>
+    <script>window.onload=()=>window.print();<\/script></body></html>`);
+  w.document.close();
+}
+
 function sendTagada(cid){
-  const c = state.customers.find(x=>x.id === cid);
-  if(!c) return;
+  const c = state.customers.find(x=>x.id === cid); if(!c) return;
   const due = calcCustDue(c);
   const msg = `নমস্কার ${c.name.replace(" (নমুনা)","")} জি 🙏\n*${state.shop.name}*-এ আপনার মোট *₹${due}* বাকি রয়েছে। সময়মতো শোধ করে দিলে খুব উপকার হয়।${state.shop.upi ? "\nUPI: " + state.shop.upi : ""}\nধন্যবাদ!`;
   window.open(`https://wa.me/${c.phone ? "91"+c.phone : ""}?text=${encodeURIComponent(msg)}`, "_blank");
@@ -1619,19 +1770,12 @@ function drawVisitingCard(){
   im.onerror = drawText;
   im.src = state.shop.logo || DEFAULT_LOGO;
 }
-
 function downloadVisitingCard(){
   drawVisitingCard();
-  setTimeout(()=>{
-    const link = document.createElement("a");
-    link.download = `${(state.shop.name||"shop").replace(/\s+/g,"_")}-card.png`;
-    link.href = document.getElementById("vcardCanvas").toDataURL("image/png");
-    link.click();
-    showToast("ভিজিটিং কার্ড সেভ হয়েছে 🪪");
-  }, 120);
+  setTimeout(()=>{ shareCanvasPng(document.getElementById("vcardCanvas"), `${(state.shop.name||"shop").replace(/\s+/g,"_")}-card.png`, `${state.shop.name} — ডিজিটাল ভিজিটিং কার্ড`); }, 120);
 }
 
-// Settings, Support & Offline Backup
+// Settings, Support, Viral Share & Encrypted Backup
 function renderSettings(){
   document.getElementById("setShopName").value = state.shop.name || "";
   document.getElementById("setOwnerName").value = state.shop.owner || "";
@@ -1639,6 +1783,7 @@ function renderSettings(){
   document.getElementById("setShopType").value = state.shop.type || "মুদিখানা";
   document.getElementById("setAddress").value = state.shop.address || "";
   document.getElementById("setUpi").value = state.shop.upi || "";
+  document.getElementById("setDueLimit").value = state.dueLimit || 2000;
 
   const days = getDaysLeft();
   const planName = state.license.plan === "TRIAL" ? "নববর্ষ উপহার — ৯০ দিন ফ্রি (নুরি বন্ধু সহ)" : (PLAN_META[state.license.plan]?.name || state.license.plan);
@@ -1648,8 +1793,7 @@ function renderSettings(){
     <div><b>নুরি বন্ধু (মুখে হিসাব):</b> ${hasBondhu() ? "✅ চালু আছে" : "🔒 বন্ধ"}</div>
     <div><b>দোকানের নম্বর:</b> ${esc(state.shop.phone)}</div>`;
 
-  document.getElementById("pinStatusText").textContent = state.pin ? "চালু আছে 🔐" : "বন্ধ আছে";
-  document.getElementById("pinToggleBtn").textContent = state.pin ? "বন্ধ করুন" : "চালু করুন";
+  document.getElementById("pinStatusText").textContent = state.pin ? "চালু আছে 🔐 (৫ মিনিট পর অটো-লক)" : "বন্ধ আছে";
   setTheme(state.theme || "aurora");
 }
 
@@ -1681,37 +1825,54 @@ function handleLogoUpload(ev){
   reader.readAsDataURL(f);
 }
 
+function shareAppToFriend(){
+  const appUrl = window.location.href.startsWith("http") ? window.location.href : "Nuri Khata App";
+  const msg = `🎉 *শুভ নববর্ষ ২০২৭!* দাদা, আমি আমার দোকানের বাকি-জমা আর নগদ হিসাব রাখার জন্য দারুণ একটা বাংলা অ্যাপ ব্যবহার করছি — *Nuri Khata (নুরি খাতা)*!\n\n✅ ১০০% অফলাইন (নেট ছাড়াই চলে)\n✅ বাংলায় মুখে বললেই খাতায় লিখে দেয় (নুরি বন্ধু)\n✅ নতুন বছরের উপহার — *৯০ দিন (৩ মাস) একদম ফ্রি!*\n\nএখান থেকে চালু করুন: ${appUrl}\nসাহায্যের জন্য নুরি ভাই: +91 9833164225`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
 function openSupportWA(){
   const msg = `নমস্কার নুরি ভাই! আমি *${state.shop.name}* (${state.shop.phone}) থেকে বলছি। Nuri Khata অ্যাপের ব্যাপারে একটু সাহায্য দরকার।`;
   window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
 }
 
 function sendDailyBackupWA(){
+  state.lastBackupDate = todayStr(); saveState(); renderHeaderAndBanner();
   const totalDue = state.customers.reduce((s,c)=>s + Math.max(0, calcCustDue(c)), 0);
   const top = state.customers.map(c=>({ n:c.name, d:calcCustDue(c) })).filter(x=>x.d>0).sort((a,b)=>b.d-a.d).slice(0,15);
   const msg = `📒 *${state.shop.name} — দৈনিক ব্যাকআপ (${new Date().toLocaleDateString("bn-IN")})*\nমোট খদ্দের: ${state.customers.length}\nমোট বাকি: *₹${totalDue}*\n\nবাকি তালিকা:\n` + (top.map((x,i)=>`${i+1}. ${x.n}: ₹${x.d}`).join("\n") || "কোনো বাকি নেই") + `\n\n— Nuri Khata`;
   window.open(`https://wa.me/${state.shop.phone ? "91"+state.shop.phone : ""}?text=${encodeURIComponent(msg)}`, "_blank");
 }
 
-function exportJsonBackup(){
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type:"application/json" });
+function exportEncryptedBackup(){
+  const key = (state.pin || "0000") + "|" + (state.shop.phone || "NURI");
+  const encText = encryptBackupString(JSON.stringify(state), key);
+  state.lastBackupDate = todayStr(); saveState(); renderHeaderAndBanner();
+  const blob = new Blob([encText], { type:"application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `nuri-khata-backup-${todayStr()}.json`;
+  a.download = `nuri-khata-secure-${todayStr()}.nkbackup`;
   a.click();
-  showToast("সম্পূর্ণ ব্যাকআপ ফাইল সেভ হয়েছে 💾");
+  showToast("PIN-লক সুরক্ষিত ব্যাকআপ সেভ হয়েছে 🔒");
 }
 
-function importJsonBackup(ev){
+function importBackup(ev){
   const f = ev.target.files[0]; if(!f) return;
   const reader = new FileReader();
   reader.onload = e=>{
     try{
-      const parsed = JSON.parse(e.target.result);
+      const key = (state.pin || "0000") + "|" + (state.shop.phone || "NURI");
+      let parsed;
+      try{ parsed = decryptBackupString(e.target.result, key); }
+      catch(decErr){
+        const altPin = prompt("ব্যাকআপ ফাইলটি লক করা! এই ব্যাকআপের ৪-সংখ্যার PIN দিন:");
+        const altPhone = prompt("এই ব্যাকআপের ১০ সংখ্যার মোবাইল নম্বর দিন:");
+        parsed = decryptBackupString(e.target.result, (altPin||"").trim() + "|" + (altPhone||"").replace(/\D/g,"").slice(-10));
+      }
       if(!parsed.shop || !Array.isArray(parsed.customers)) throw new Error("invalid");
       state = Object.assign(defaultState(), parsed);
       saveState(); renderAll(); showToast("ব্যাকআপ সফলভাবে রিস্টোর হয়েছে ✅");
-    }catch(err){ showToast("ভুল ব্যাকআপ ফাইল!"); }
+    }catch(err){ showToast("ভুল PIN অথবা ভুল ব্যাকআপ ফাইল!"); }
   };
   reader.readAsText(f); ev.target.value = "";
 }
@@ -1737,19 +1898,20 @@ function applyUnlockCode(){
   if((state.license.usedCodes || []).includes(raw)){ showToast("এই কোডটি আগেই ব্যবহার হয়ে গেছে!"); return; }
   const res = verifyLicenseCode(raw, state.shop.phone);
   if(!res.ok){ showToast(res.err); return; }
-  const baseTime = Math.max(Date.now(), state.license.expiresAt || Date.now());
+  const baseTime = Math.max(effectiveNow(), state.license.expiresAt || effectiveNow());
   state.license.plan = res.plan;
   state.license.ai = res.meta.ai;
   state.license.expiresAt = baseTime + res.meta.days * 86400000;
   state.license.usedCodes = state.license.usedCodes || [];
   state.license.usedCodes.push(res.code);
+  state.security.clockTampered = false;
   viewOnlyUnlocked = false;
   saveState(); closeModal("rechargeModal"); renderAll();
   showToast(`অভিনন্দন! ${res.meta.name} চালু হয়েছে 🎉`);
   speakText(`অভিনন্দন! আপনার প্ল্যান চালু হয়েছে`, true);
 }
 
-// Nuri Bondhu (Zero-API-Key Offline Bengali/Hindi/English Voice Assistant)
+// Nuri Bondhu Voice Assistant
 function openBondhuModal(){
   if(isExpired()){ openRechargeModal(true); return; }
   const ok = hasBondhu();
@@ -1769,13 +1931,8 @@ function startBondhuVoice(){
   rec.interimResults = false;
   const btn = document.getElementById("bondhuMicBtn");
   const fab = document.getElementById("bondhuFab");
-  btn.textContent = "🎙️ শুনছি... এখন বলুন";
-  fab.classList.add("listening");
-  rec.onresult = ev=>{
-    const transcript = ev.results[0][0].transcript;
-    document.getElementById("bondhuTextInput").value = transcript;
-    runBondhuCommand(transcript);
-  };
+  btn.textContent = "🎙️ শুনছি... এখন বলুন"; fab.classList.add("listening");
+  rec.onresult = ev=>{ const txt = ev.results[0][0].transcript; document.getElementById("bondhuTextInput").value = txt; runBondhuCommand(txt); };
   rec.onerror = ()=>{ showToast("শোনা যায়নি, আবার চেষ্টা করুন"); };
   rec.onend = ()=>{ btn.textContent = "🎙️ মাইক চালু করে বলুন"; fab.classList.remove("listening"); };
   rec.start();
@@ -1787,21 +1944,17 @@ function runBondhuCommand(rawText){
   const low = text.toLowerCase();
   const replyEl = document.getElementById("bondhuReply");
 
-  // 1. Total summary query
   if(/মোট বাকি|হিসাব বল|আজকের হিসাব|कुल बाकी|total due|summary/.test(low)){
     const totalDue = state.customers.reduce((s,c)=>s + Math.max(0, calcCustDue(c)), 0);
     const td = todayStr();
     const cIn = state.cash.filter(x=>x.type==="in" && new Date(x.ts).toISOString().slice(0,10)===td).reduce((s,x)=>s+Number(x.amount),0);
     const ans = `আপনার দোকানে মোট বাকি ${totalDue} টাকা, মোট খদ্দের ${state.customers.length} জন, আর আজকের নগদ বিক্রি ${cIn} টাকা।`;
-    replyEl.innerHTML = `🤝 <b>নুরি বন্ধু:</b> ${ans}`;
-    speakText(ans, true);
-    return;
+    replyEl.innerHTML = `🤝 <b>নুরি বন্ধু:</b> ${ans}`; speakText(ans, true); return;
   }
 
   const numMatch = text.match(/(\d+(?:\.\d+)?)/);
   const amt = numMatch ? Number(numMatch[1]) : 0;
 
-  // 2. Customer due lookup ("রহিমের বাকি কত?" / "রহিম কত বাকি?")
   if(amt === 0 && /কত|বাকি|হিসাব|कितना|due/.test(low)){
     const cleaned = text.replace(/কত|টাকা|বাকি|হিসাব|আছে|বলো|বল|দেখাও|এর|ের|র|का|की|के|कितना|बाकी|due|how much/gi, " ").replace(/\s+/g, " ").trim();
     if(cleaned){
@@ -1809,35 +1962,28 @@ function runBondhuCommand(rawText){
       if(found){
         const d = calcCustDue(found);
         const ans = `${found.name.replace(" (নমুনা)","")}-এর কাছে মোট বাকি ${d} টাকা।`;
-        replyEl.innerHTML = `🤝 <b>নুরি বন্ধু:</b> ${ans}`;
-        speakText(ans, true);
+        replyEl.innerHTML = `🤝 <b>নুরি বন্ধু:</b> ${ans}`; speakText(ans, true);
         setTimeout(()=>{ closeModal("bondhuModal"); openBillModal(found.id); }, 900);
         return;
       }
     }
   }
 
-  // 3. Cash sale / expense
   if(amt > 0 && /নগদ|বিক্রি|ক্যাশ|नकद|cash|sale/.test(low) && !/বাকি|জমা|बाकी|जमा/.test(low)){
     state.cash.unshift({ id:"k_"+Date.now(), type:"in", amount:amt, note:"নুরি বন্ধু নগদ বিক্রি", ts:Date.now() });
     saveState(); renderAll();
     const ans = `নগদ বিক্রি ${amt} টাকা লিখে দিয়েছি।`;
-    replyEl.innerHTML = `✅ <b>নুরি বন্ধু:</b> ${ans}`;
-    speakText(ans, true);
-    document.getElementById("bondhuTextInput").value = "";
-    return;
+    replyEl.innerHTML = `✅ <b>নুরি বন্ধু:</b> ${ans}`; speakText(ans, true);
+    document.getElementById("bondhuTextInput").value = ""; return;
   }
   if(amt > 0 && /খরচ|खर्च|expense/.test(low)){
     state.cash.unshift({ id:"k_"+Date.now(), type:"out", amount:amt, note:"নুরি বন্ধু খরচ", ts:Date.now() });
     saveState(); renderAll();
     const ans = `দোকানের খরচ ${amt} টাকা লিখে দিয়েছি।`;
-    replyEl.innerHTML = `✅ <b>নুরি বন্ধু:</b> ${ans}`;
-    speakText(ans, true);
-    document.getElementById("bondhuTextInput").value = "";
-    return;
+    replyEl.innerHTML = `✅ <b>নুরি বন্ধু:</b> ${ans}`; speakText(ans, true);
+    document.getElementById("bondhuTextInput").value = ""; return;
   }
 
-  // 4. Customer due / paid
   const isDue = /বাকি|ধার|बाकी|उधार|due/.test(low);
   const isPaid = /জমা|দিল|শোধ|দিয়েছে|जमा|दिया|paid/.test(low);
   if(amt > 0 && (isDue || isPaid)){
@@ -1846,23 +1992,19 @@ function runBondhuCommand(rawText){
       .replace(/\s+/g, " ").trim();
     if(!namePart) namePart = "অজানা খদ্দের";
     let cust = state.customers.find(c=>c.name.toLowerCase().includes(namePart.toLowerCase()) || namePart.toLowerCase().includes(c.name.replace(" (নমুনা)","").toLowerCase()));
-    if(!cust){
-      cust = { id:"c_"+Date.now(), name:namePart, phone:"", txs:[] };
-      state.customers.unshift(cust);
-    }
-    const txType = isDue ? "due" : "paid";
-    cust.txs.unshift({ id:"t_"+Date.now(), type:txType, amount:amt, note:"নুরি বন্ধু ভয়েস এন্ট্রি", ts:Date.now() });
+    if(!cust){ cust = { id:"c_"+Date.now(), name:namePart, phone:"", txs:[] }; state.customers.unshift(cust); }
+    cust.txs.unshift({ id:"t_"+Date.now(), type:isDue?"due":"paid", amount:amt, note:"নুরি বন্ধু ভয়েস এন্ট্রি", ts:Date.now() });
     saveState(); renderAll();
-    const ans = `${cust.name.replace(" (নমুনা)","")}-এর খাতায় ${amt} টাকা ${isDue ? "বাকি" : "জমা"} লিখে দিয়েছি। মোট বাকি এখন ${calcCustDue(cust)} টাকা।`;
-    replyEl.innerHTML = `✅ <b>নুরি বন্ধু:</b> ${ans}`;
-    speakText(ans, true);
-    document.getElementById("bondhuTextInput").value = "";
-    return;
+    const newDue = calcCustDue(cust);
+    const cleanName = cust.name.replace(" (নমুনা)","");
+    const limitWarn = (isDue && newDue >= Number(state.dueLimit || 2000)) ? " সাবধান, বাকি লিমিট ছাড়িয়ে গেছে!" : "";
+    const ans = `${cleanName}-এর খাতায় ${amt} টাকা ${isDue ? "বাকি" : "জমা"} লিখে দিয়েছি। মোট বাকি ${newDue} টাকা।${limitWarn}`;
+    replyEl.innerHTML = `✅ <b>নুরি বন্ধু:</b> ${ans}`; speakText(ans, true);
+    document.getElementById("bondhuTextInput").value = ""; return;
   }
 
   const help = `বুঝতে পারিনি। এভাবে বলুন: "রহিম ২০০ টাকা বাকি", "রহিমের বাকি কত?", অথবা "নগদ বিক্রি ৫০০"।`;
-  replyEl.innerHTML = `🤝 <b>নুরি বন্ধু:</b> ${help}`;
-  speakText(help, true);
+  replyEl.innerHTML = `🤝 <b>নুরি বন্ধু:</b> ${help}`; speakText(help, true);
 }
 
 function renderAll(){
@@ -1881,9 +2023,11 @@ function renderAll(){
   if(!state.onboarded){
     document.getElementById("onboardScreen").classList.remove("hidden");
   }else{
+    checkClockTamper();
     document.getElementById("appShell").classList.remove("hidden");
     renderAll();
-    checkPinLock();
+    if(state.pin) lockAppNow();
+    resetIdleTimer();
     if(isExpired()) openRechargeModal(true);
   }
 })();
